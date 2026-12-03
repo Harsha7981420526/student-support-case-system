@@ -1,2 +1,47 @@
 {% extends "base.html" %}
-{% block content %}<h1>Staff dashboard</h1>{% endblock %}
+{% from "_macros.html" import status_badge %}
+{% block title %}My caseload{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My caseload</h1>
+    <p class="muted">Cases assigned to you by the service manager.</p>
+  </div>
+</div>
+
+<div class="stat-row">
+  {% for s in statuses %}
+  <a class="stat card {% if current_status == s %}active{% endif %}" href="{{ url_for('staff.dashboard', status=s) }}">
+    <span class="stat-value">{{ counts[s] }}</span>
+    <span class="stat-label">{{ s }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="filter-bar">
+  {% if current_status %}Showing <strong>{{ current_status }}</strong> cases · <a href="{{ url_for('staff.dashboard') }}">Show all</a>{% else %}Showing all open and closed cases{% endif %}
+</div>
+
+{% if cases %}
+<div class="table-wrap card">
+  <table class="table">
+    <thead><tr><th>Reference</th><th>Student</th><th>Summary</th><th>Category</th><th>Status</th><th>Last updated</th></tr></thead>
+    <tbody>
+    {% for case in cases %}
+      {% set student = students.get(case.student_user_id) %}
+      <tr>
+        <td><a href="{{ url_for('staff.case_detail', case_id=case.id) }}">{{ case.reference }}</a></td>
+        <td>{{ student.name if student else 'Unknown' }}</td>
+        <td>{{ case.title }}</td>
+        <td>{{ case.category }}</td>
+        <td>{{ status_badge(case.status) }}</td>
+        <td>{{ case.updated_at.strftime('%d %b %Y %H:%M') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty card"><h2>No cases here</h2><p class="muted">Cases assigned to you will appear in this list.</p></div>
+{% endif %}
+{% endblock %}
