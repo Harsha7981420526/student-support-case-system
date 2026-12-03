@@ -16,12 +16,14 @@ class FreshUserClient(FlaskClient):
 
     The fixtures keep one app context open for the whole test, and Flask
     reuses it for every request, so Flask-Login's per-request user cache
-    (g._login_user) would leak between requests. Real requests each get a
-    fresh context, so we clear the cache to behave like production.
+    (g._login_user) and Flask-WTF's CSRF token cache (g.csrf_token) would
+    leak between requests. Real requests each get a fresh context, so we
+    clear these caches to behave like production.
     """
 
     def open(self, *args, **kwargs):
         g.pop("_login_user", None)
+        g.pop("csrf_token", None)
         return super().open(*args, **kwargs)
 
 
