@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets and local configuration - never commit
+.env
+*.key
+
+# Local databases (contain personal data)
+instance/
+*.db
+*.sqlite3
+
+# Test / coverage output
+.pytest_cache/
+.coverage
+htmlcov/
+
+# University-provided assessment documents (not for redistribution)
+COM7033*.docx
+COM7033*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
