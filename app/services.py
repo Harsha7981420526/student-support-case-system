@@ -1,8 +1,4 @@
-"""Business logic shared by the role blueprints.
-
-Centralising object-level authorisation here means every route uses the
-same rules, so one forgotten check cannot open an IDOR hole (T-I1, T-E2).
-"""
+"""Business logic shared by the role blueprints."""
 from flask import abort
 
 from .audit import log_event
@@ -11,11 +7,7 @@ from .models import ALLOWED_TRANSITIONS, STATUSES, CaseMessage, InternalNote, Su
 
 
 def get_case_for(user, case_id: int, include_archived: bool = False) -> SupportCase:
-    """Return the case if `user` may access it, otherwise abort with 404.
-
-    404 (not 403) is used so that a student probing IDs cannot even learn
-    whether a case exists (T-I1).
-    """
+    """Return the case if `user` may access it, otherwise abort with 404."""
     case = db.session.get(SupportCase, case_id)
     if case is None:
         abort(404)
@@ -59,7 +51,7 @@ def add_message(case: SupportCase, author, body: str) -> CaseMessage:
 
 def add_internal_note(case: SupportCase, author, body: str) -> InternalNote:
     if author.role not in ("staff", "admin"):
-        abort(403)  # defence in depth: routes already restrict this (SR6)
+        abort(403)
     note = InternalNote(case_id=case.id, author_user_id=author.id, body=body)
     db.session.add(note)
     case.touch()
@@ -68,7 +60,7 @@ def add_internal_note(case: SupportCase, author, body: str) -> InternalNote:
 
 
 def change_status(case: SupportCase, new_status: str) -> bool:
-    """Apply a lifecycle transition; return False if it is not permitted (T-T3)."""
+    """Apply a lifecycle transition; return False if it is not permitted."""
     if new_status not in STATUSES or new_status not in ALLOWED_TRANSITIONS[case.status]:
         return False
     old = case.status
@@ -99,8 +91,7 @@ def restore_case(case: SupportCase) -> None:
 
 
 def delete_case_permanently(case: SupportCase) -> None:
-    """Erase an archived case (right to erasure). The audit log keeps only
-    the fact that it was deleted, never its content (ER4)."""
+    """Erase an archived case (right to erasure)."""
     if not case.archived:
         abort(400)
     reference = case.reference

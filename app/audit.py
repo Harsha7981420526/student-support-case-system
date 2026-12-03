@@ -1,13 +1,4 @@
-"""Tamper-evident audit logging (SR13, mitigates T-R1 and T-R2).
-
-Every security-relevant action is recorded with who did it, what they did,
-to which record and when. Entries are hash-chained:
-
-    entry_hash = SHA256(prev_hash | timestamp | actor | action | target | details | ip)
-
-so editing or deleting an earlier entry invalidates all later hashes.
-Details must never contain sensitive content such as descriptions or notes.
-"""
+"""Tamper-evident audit logging."""
 import hashlib
 from datetime import datetime, timezone
 
@@ -37,11 +28,7 @@ def _compute_hash(prev_hash: str, entry: AuditLog) -> str:
 
 def log_event(action: str, target_type: str | None = None, target_id=None,
               details: str | None = None, actor=None) -> AuditLog:
-    """Add an audit entry to the current session. The caller commits.
-
-    `actor` defaults to the logged-in user; pass it explicitly for events such
-    as failed logins where nobody is authenticated yet.
-    """
+    """Add an audit entry to the current session. The caller commits."""
     if actor is None and has_request_context() and current_user.is_authenticated:
         actor = current_user
 

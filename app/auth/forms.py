@@ -1,4 +1,4 @@
-"""Authentication forms. All validation runs server-side (SR9)."""
+"""Authentication forms. All validation runs server-side."""
 from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField, SubmitField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp, ValidationError
@@ -7,7 +7,7 @@ from ..security import MAX_PASSWORD_LENGTH, password_policy_errors
 
 
 class StrongPassword:
-    """WTForms validator applying the password policy (SR3)."""
+    """WTForms validator applying the password policy."""
 
     def __call__(self, form, field):
         errors = password_policy_errors(field.data or "")
@@ -22,8 +22,6 @@ class LoginForm(FlaskForm):
 
 
 class RegistrationForm(FlaskForm):
-    # Note: there is deliberately no "role" field - self-registration always
-    # creates a student account (T-S4).
     student_id = StringField("Student ID", validators=[
         DataRequired(), Regexp(r"^[A-Za-z0-9]{6,12}$", message="Student ID must be 6-12 letters or digits.")])
     name = StringField("Full name", validators=[

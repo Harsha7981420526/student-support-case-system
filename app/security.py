@@ -1,5 +1,4 @@
-"""Reusable security helpers: password hashing, password policy and
-role-based access control decorators."""
+"""Password hashing, password policy and role-based access control."""
 import re
 from functools import wraps
 from urllib.parse import urljoin, urlparse
@@ -8,8 +7,7 @@ import bcrypt
 from flask import abort, current_app, request
 from flask_login import current_user
 
-# A small deny-list of very common passwords. In production this would be
-# replaced by a large breached-password list (e.g. the HIBP k-anonymity API).
+# Small deny-list of very common passwords.
 COMMON_PASSWORDS = {
     "password1234", "password12345", "123456789012", "qwerty123456", "letmein12345",
     "welcome12345", "iloveyou1234", "admin1234567", "university123", "student12345",
@@ -17,11 +15,11 @@ COMMON_PASSWORDS = {
 }
 
 MIN_PASSWORD_LENGTH = 12
-MAX_PASSWORD_LENGTH = 64  # bcrypt only uses the first 72 bytes; we reject longer input
+MAX_PASSWORD_LENGTH = 64  # bcrypt only uses the first 72 bytes
 
 
 def hash_password(password: str) -> str:
-    """Hash a password with bcrypt and a per-password random salt (SR2)."""
+    """Hash a password with bcrypt and a per-password random salt."""
     rounds = current_app.config.get("BCRYPT_ROUNDS", 12)
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds)).decode("ascii")
 
@@ -35,15 +33,14 @@ def check_password(password: str, password_hash: str) -> bool:
 
 
 def dummy_password_check(password: str) -> None:
-    """Spend the same time as a real check when the user does not exist,
-    so response timing does not reveal which emails are registered (T-I6)."""
+    """Spend the same time as a real check so timing does not reveal registered emails."""
     if not hasattr(dummy_password_check, "_hash"):
         dummy_password_check._hash = hash_password("dummy-password-for-timing")
     check_password(password, dummy_password_check._hash)
 
 
 def password_policy_errors(password: str) -> list[str]:
-    """Return a list of reasons the password breaks the policy (SR3)."""
+    """Return a list of reasons the password breaks the policy."""
     errors = []
     if len(password) < MIN_PASSWORD_LENGTH:
         errors.append(f"must be at least {MIN_PASSWORD_LENGTH} characters")
@@ -59,11 +56,7 @@ def password_policy_errors(password: str) -> list[str]:
 
 
 def role_required(*roles: str):
-    """Allow the view only for logged-in users with one of the given roles (SR5).
-
-    Unauthenticated users are sent to the login page; authenticated users
-    with the wrong role get 403 Forbidden (T-E1).
-    """
+    """Allow the view only for logged-in users with one of the given roles."""
     def decorator(view):
         @wraps(view)
         def wrapped(*args, **kwargs):

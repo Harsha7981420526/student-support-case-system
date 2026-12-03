@@ -1,5 +1,4 @@
-"""Integration tests for registration, login, lockout and sessions
-(SR1, SR4, SR12; threats T-S1, T-S3, T-S4, T-E3, T-I6)."""
+"""Integration tests for registration, login, lockout and sessions."""
 from datetime import datetime, timedelta, timezone
 
 from app.audit import verify_chain
@@ -22,7 +21,6 @@ def test_student_can_register_and_password_is_hashed(client, db):
 
 
 def test_registration_cannot_create_admin(client, db):
-    # An attacker adds a "role" field to the POST body (T-S4).
     client.post("/auth/register", data={**REGISTRATION, "role": "admin"})
     assert User.query.one().role == "student"
 
@@ -69,7 +67,6 @@ def test_account_locks_after_five_failures(client, make_user, db):
         login(client, user.email, "WrongPassword999")
     db.session.refresh(user)
     assert user.locked_until is not None
-    # Even the correct password is refused while locked (T-S1).
     assert login(client, user.email).status_code == 401
     assert AuditLog.query.filter_by(action="auth.account_locked").count() == 1
 
@@ -100,13 +97,13 @@ def test_logout_invalidates_session(client, login_as):
 
 
 def test_old_session_rejected_after_logout_elsewhere(app, login_as, db):
-    """A copied session cookie stops working once the user logs out (T-E3)."""
+    """A copied session cookie stops working once the user logs out."""
     other_device = app.test_client()
     user = login_as("student")
     login(other_device, user.email)
     assert other_device.get("/student/").status_code == 200
 
-    user.session_version += 1  # what logout / password change / deactivation does
+    user.session_version += 1
     db.session.commit()
     assert other_device.get("/student/").status_code == 302
 
@@ -144,11 +141,11 @@ def test_auth_events_are_audited(client, make_user):
 
 
 def test_session_cleared_on_login(client, make_user):
-    """Data planted in a pre-login session does not survive login (T-S3)."""
+    """Data planted in a pre-login session does not survive login."""
     user = make_user("student")
     with client.session_transaction() as sess:
         sess["planted_by_attacker"] = "fixation"
     login(client, user.email)
     with client.session_transaction() as sess:
         assert "planted_by_attacker" not in sess
-        assert sess.permanent is True  # idle timeout applies
+        assert sess.permanent is True

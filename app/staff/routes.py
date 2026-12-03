@@ -1,4 +1,4 @@
-"""Staff routes: advisers only see and change cases assigned to them (SR5, T-E2)."""
+"""Staff routes: advisers only see and change cases assigned to them."""
 from flask import render_template, request
 from flask_login import current_user
 
@@ -14,7 +14,7 @@ from . import bp
 def dashboard():
     status = request.args.get("status", "")
     query = SupportCase.query.filter_by(assigned_staff_id=current_user.id, archived=False)
-    if status in STATUSES:  # ignore anything not on the allow-list
+    if status in STATUSES:
         query = query.filter_by(status=status)
     cases = query.order_by(SupportCase.updated_at.desc()).all()
 

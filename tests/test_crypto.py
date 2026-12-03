@@ -1,4 +1,4 @@
-"""Unit tests for field-level encryption (SR7, T-I3, T-T4)."""
+"""Unit tests for field-level encryption."""
 import pytest
 from sqlalchemy import text
 
@@ -15,7 +15,6 @@ def test_encrypt_decrypt_round_trip(app):
 
 
 def test_same_plaintext_gives_different_ciphertext(app):
-    # Fernet uses a random IV, so identical inputs cannot be correlated.
     assert encrypt("same text") != encrypt("same text")
 
 
@@ -33,5 +32,5 @@ def test_description_is_stored_encrypted_in_database(app, db):
     db.session.commit()
 
     raw = db.session.execute(text("SELECT description FROM support_cases")).scalar_one()
-    assert "private" not in raw          # only ciphertext is in the DB file
+    assert "private" not in raw
     assert db.session.get(SupportCase, case.id).description == "Very private wellbeing detail"

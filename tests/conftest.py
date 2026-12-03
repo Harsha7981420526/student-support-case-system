@@ -11,15 +11,16 @@ from app.security import hash_password
 DEFAULT_PASSWORD = "CorrectHorse42battery"
 
 
-class FreshUserClient(FlaskClient):
-    """Test client that forgets the cached user between requests.
+def teardown_db():
+    """Drop all tables and close the in-memory database connections."""
+    _db.session.remove()
+    _db.drop_all()
+    for engine in _db.engines.values():
+        engine.dispose()
 
-    The fixtures keep one app context open for the whole test, and Flask
-    reuses it for every request, so Flask-Login's per-request user cache
-    (g._login_user) and Flask-WTF's CSRF token cache (g.csrf_token) would
-    leak between requests. Real requests each get a fresh context, so we
-    clear these caches to behave like production.
-    """
+
+class FreshUserClient(FlaskClient):
+    """Test client that forgets the cached user between requests."""
 
     def open(self, *args, **kwargs):
         g.pop("_login_user", None)
@@ -33,8 +34,7 @@ def app():
     app.test_client_class = FreshUserClient
     with app.app_context():
         yield app
-        _db.session.remove()
-        _db.drop_all()
+        teardown_db()
 
 
 @pytest.fixture()

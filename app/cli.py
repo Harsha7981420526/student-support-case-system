@@ -1,9 +1,4 @@
-"""Command-line tools for setting up the system.
-
-    flask --app run create-admin     # create the first administrator (prompts)
-    flask --app run seed-demo        # demo data for local testing only
-    flask --app run verify-audit     # check audit log integrity
-"""
+"""Command-line tools for setting up the system."""
 import click
 from flask import current_app
 
@@ -13,7 +8,7 @@ from .models import CaseMessage, InternalNote, User
 from .security import hash_password, password_policy_errors
 from .services import create_case
 
-DEMO_PASSWORD = "DemoPass2026!"  # documented in README; demo data refuses to load in production
+DEMO_PASSWORD = "DemoPass2026!"
 
 
 def init_cli(app):

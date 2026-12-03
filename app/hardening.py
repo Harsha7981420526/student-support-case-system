@@ -1,9 +1,7 @@
-"""HTTP security headers and safe error handling (SR14, SR15)."""
+"""HTTP security headers and safe error handling."""
 from flask import render_template
 from flask_wtf.csrf import CSRFError
 
-# Strict Content-Security-Policy: only resources from this site, no inline
-# scripts or styles, no framing. This blunts XSS (T-I4) and clickjacking.
 CSP = "; ".join([
     "default-src 'self'",
     "script-src 'self'",
@@ -37,10 +35,8 @@ def init_hardening(app):
         response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
         response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
         if app.config.get("SESSION_COOKIE_SECURE"):
-            # Only meaningful over HTTPS (production)
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-        # Pages contain personal data: never let shared caches or the
-        # browser's back button keep copies after logout.
+        # Pages contain personal data: do not cache them.
         if response.mimetype == "text/html":
             response.headers["Cache-Control"] = "no-store"
         response.headers.pop("Server", None)

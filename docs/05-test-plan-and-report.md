@@ -4,7 +4,7 @@
 
 ## 5.1 Strategy
 
-Testing ran alongside development: every feature branch added its tests in the same pull request, and GitHub Actions runs the whole suite on every push. Four levels are used:
+Testing ran alongside development: every feature branch added its tests before it was merged into `develop`, and GitHub Actions runs the whole suite on every push and pull request. Four levels are used:
 
 | Level | Purpose | Files |
 |---|---|---|

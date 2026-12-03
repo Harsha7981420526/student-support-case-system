@@ -16,14 +16,13 @@ def create_app(config_name: str | None = None) -> Flask:
     config_name = config_name or os.environ.get("FLASK_ENV", "development")
     config_class = CONFIGS[config_name]
     if hasattr(config_class, "validate"):
-        config_class.validate()  # production refuses insecure default secrets
+        config_class.validate()
 
     app = Flask(__name__, instance_path=str(INSTANCE_DIR))
     app.config.from_object(config_class)
     app.config["ENV_NAME"] = config_name
     os.makedirs(app.instance_path, exist_ok=True)
 
-    # Extensions
     db.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
@@ -33,10 +32,9 @@ def create_app(config_name: str | None = None) -> Flask:
     init_cli(app)
 
     with app.app_context():
-        from . import models  # noqa: F401  (register models before create_all)
-        db.create_all()  # creates tables in all three databases
+        from . import models  # noqa: F401
+        db.create_all()
 
-    # Blueprints, one per trust area / role
     from .admin import bp as admin_bp
     from .auth import bp as auth_bp
     from .staff import bp as staff_bp

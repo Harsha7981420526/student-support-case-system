@@ -1,5 +1,4 @@
-"""Admin routes: case allocation, records management, user management and
-audit oversight. Every route requires the admin role (SR5, T-E1)."""
+"""Admin routes: case allocation, records, users and audit."""
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from sqlalchemy import func
@@ -20,8 +19,6 @@ def _active_staff():
     return User.query.filter_by(role="staff", active=True).order_by(User.name).all()
 
 
-# --- Overview ----------------------------------------------------------------
-
 @bp.route("/")
 @role_required("admin")
 def dashboard():
@@ -38,8 +35,6 @@ def dashboard():
                            unassigned=unassigned, total=live.count(),
                            user_count=User.query.count(), chain_ok=chain_ok)
 
-
-# --- Cases -------------------------------------------------------------------
 
 @bp.route("/cases")
 @role_required("admin")
@@ -136,13 +131,11 @@ def restore_case(case_id):
 def delete_case(case_id):
     case = get_case_for(current_user, case_id, include_archived=True)
     reference = case.reference
-    delete_case_permanently(case)  # refuses (400) unless already archived (SR16)
+    delete_case_permanently(case)
     db.session.commit()
     flash(f"{reference} permanently deleted.", "success")
     return redirect(url_for("admin.cases", archived=1))
 
-
-# --- Users -------------------------------------------------------------------
 
 @bp.route("/users")
 @role_required("admin")
@@ -182,7 +175,6 @@ def edit_user(user_id):
     form = EditUserForm(obj=user)
     if form.validate_on_submit():
         if user.id == current_user.id and (form.role.data != "admin" or not form.active.data):
-            # Prevents an admin locking everyone out by demoting themself (T-E4).
             flash("You cannot remove your own admin access or deactivate yourself.", "danger")
             return redirect(url_for("admin.edit_user", user_id=user.id))
         if form.role.data == "student" and not user.student_id:
@@ -196,7 +188,7 @@ def edit_user(user_id):
             changes.append("activated" if form.active.data else "deactivated")
             user.active = form.active.data
         if changes:
-            user.session_version += 1  # force re-login with new privileges (T-E3)
+            user.session_version += 1
             log_event("user.updated", "user", user.id, "; ".join(changes))
             db.session.commit()
             flash("User updated. Their existing sessions have been signed out.", "success")
@@ -215,8 +207,6 @@ def unlock_user(user_id):
     flash(f"{user.name}'s account has been unlocked.", "success")
     return redirect(url_for("admin.users"))
 
-
-# --- Audit -------------------------------------------------------------------
 
 @bp.route("/audit")
 @role_required("admin")

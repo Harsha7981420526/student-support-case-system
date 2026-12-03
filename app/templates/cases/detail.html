@@ -1,7 +1,5 @@
 {% extends "base.html" %}
 {% from "_macros.html" import field, status_badge %}
-{# Shared case view. `view` is "student", "staff" or "admin".
-   Internal notes are only ever passed in by the staff and admin routes. #}
 {% block title %}{{ case.reference }}{% endblock %}
 {% block content %}
 {% set back = url_for(view ~ '.dashboard') if view != 'admin' else url_for('admin.cases') %}

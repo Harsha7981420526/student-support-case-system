@@ -1,4 +1,4 @@
-"""Unit tests for the hash-chained audit log (SR13, T-R1, T-R2)."""
+"""Unit tests for the hash-chained audit log."""
 from app.audit import GENESIS_HASH, log_event, verify_chain
 from app.models import AuditLog
 
@@ -36,7 +36,6 @@ def test_deleting_an_entry_is_detected(app, db):
 
 
 def test_audit_log_lives_in_separate_database(app, db):
-    # The audit table must not exist in the cases database (SR8).
     log_event("x")
     db.session.commit()
     assert AuditLog.__bind_key__ == "audit"

@@ -1,10 +1,4 @@
-"""View logic shared by the staff and admin blueprints.
-
-Staff and admins perform the same case-handling actions (messages, internal
-notes, status changes); only *which* cases they may touch differs, and that
-is enforced by services.get_case_for(). Sharing the code keeps the security
-rules in one place.
-"""
+"""View logic shared by the staff and admin blueprints."""
 from flask import flash, redirect, render_template, url_for
 from flask_login import current_user
 
@@ -15,12 +9,11 @@ from .services import add_internal_note, add_message, change_status, get_case_fo
 
 
 def render_case(view: str, case, **extra):
-    notes = case.internal_notes  # loaded only for staff/admin views (SR6)
+    notes = case.internal_notes
     people = users_by_id([case.student_user_id, case.assigned_staff_id,
                           *(m.author_user_id for m in case.messages),
                           *(n.author_user_id for n in notes)])
     status_form = StatusForm(status=case.status)
-    # Only offer the transitions that are actually permitted from here.
     allowed = ALLOWED_TRANSITIONS[case.status]
     status_form.status.choices = [s for s in STATUSES if s == case.status or s in allowed]
     return render_template("cases/detail.html", case=case, people=people, notes=notes,
