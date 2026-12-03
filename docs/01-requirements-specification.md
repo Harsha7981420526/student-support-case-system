@@ -21,7 +21,7 @@ A university Student Support Service handles requests about wellbeing, academic 
 | BO2 | Every case has a single responsible staff member and a clear status. |
 | BO3 | Sensitive personal and special-category data is only visible to people who need it. |
 | BO4 | All case activity is accountable and auditable. |
-| BO5 | The service complies with UK GDPR / Data Protection Act 2018 duties of confidentiality, minimisation and integrity. |
+| BO5 | The service complies with UK GDPR / Data Protection Act 2018 duties of confidentiality, minimisation and integrity (Data Protection Act 2018; Information Commissioner's Office, n.d.). |
 
 ## 1.3 Stakeholders
 
@@ -113,20 +113,20 @@ Each security requirement is traced to the business need that creates it. The th
 | ID | Security requirement | Derived from | Control implemented |
 |---|---|---|---|
 | SR1 | Users must be authenticated before accessing any case data. | BO3, FR-S2 | Flask-Login session authentication |
-| SR2 | Passwords must never be stored or logged in plain text. | BO3 | bcrypt salted hashing (cost 12) |
+| SR2 | Passwords must never be stored or logged in plain text. | BO3 | bcrypt salted hashing (cost 12) (Provos and Mazières, 1999; OWASP Cheat Sheet Series, n.d.-g) |
 | SR3 | Password policy: minimum 12 characters, letters and digits, not a common password. | BO3 | Server-side validator |
-| SR4 | Brute-force login attempts must be limited. | BO3 | Account lockout after 5 failures (15 min) + per-IP rate limiting (Flask-Limiter) |
-| SR5 | Every request must be authorised by role **and** by ownership/assignment of the record. | BO3, §1.5 | Role decorators + object-level checks; non-permitted cases return 404 to avoid revealing existence |
+| SR4 | Brute-force login attempts must be limited. | BO3 | Account lockout after 5 failures (15 min) + per-IP rate limiting (Flask-Limiter) (OWASP Cheat Sheet Series, n.d.-a) |
+| SR5 | Every request must be authorised by role **and** by ownership/assignment of the record. | BO3, §1.5 | Role decorators + object-level checks; non-permitted cases return 404 to avoid revealing existence (OWASP Cheat Sheet Series, n.d.-b) |
 | SR6 | Internal staff notes must never be returned to a student. | BO3, FR-ST3 | Separate table, separate query path, template never receives notes for students; tested |
-| SR7 | Highly sensitive fields must be encrypted at rest. | BO3, BO5, §1.4 | Fernet (AES-128-CBC + HMAC-SHA256) field encryption; key held outside the database in an environment variable |
+| SR7 | Highly sensitive fields must be encrypted at rest. | BO3, BO5, §1.4 | Fernet (AES-128-CBC + HMAC-SHA256) field encryption; key held outside the database in an environment variable (Fernet, n.d.; Python Cryptographic Authority, n.d.) |
 | SR8 | Account data and case data must be stored separately. | BO3, scenario | Separate SQLite databases for users, cases and audit; a leak of one does not expose the others |
-| SR9 | All input must be validated server-side; output must be escaped. | Integrity | WTForms validators, allow-lists for category/status, Jinja2 auto-escaping |
+| SR9 | All input must be validated server-side; output must be escaped. | Integrity | WTForms validators, allow-lists for category/status, Jinja2 auto-escaping (OWASP Cheat Sheet Series, n.d.-e) |
 | SR10 | Database queries must not be injectable. | Integrity | SQLAlchemy ORM with bound parameters; no string-built SQL |
-| SR11 | State-changing requests must be protected against CSRF. | Integrity | Flask-WTF CSRF tokens on every POST form |
-| SR12 | Sessions must be protected against theft and fixation and expire when idle. | BO3 | HttpOnly + SameSite cookies (Secure in production), 30-minute idle timeout, session cleared on login, session invalidated on logout, deactivation or role change |
-| SR13 | Audit records must be append-only and tamper-evident. | BO4 | Separate audit DB; each entry stores a SHA-256 hash chained to the previous entry; admin integrity check |
+| SR11 | State-changing requests must be protected against CSRF. | Integrity | Flask-WTF CSRF tokens on every POST form (OWASP Cheat Sheet Series, n.d.-d) |
+| SR12 | Sessions must be protected against theft and fixation and expire when idle. | BO3 | HttpOnly + SameSite cookies (Secure in production), 30-minute idle timeout, session cleared on login, session invalidated on logout, deactivation or role change (OWASP Cheat Sheet Series, n.d.-h) |
+| SR13 | Audit records must be append-only and tamper-evident. | BO4 | Separate audit DB; each entry stores a SHA-256 hash chained to the previous entry; admin integrity check (Schneier and Kelsey, 1999; National Institute of Standards and Technology, 2015) |
 | SR14 | Errors must not disclose implementation details. | Confidentiality | Custom error handlers; debug mode off |
-| SR15 | The browser must be instructed to block framing, sniffing and untrusted scripts. | Confidentiality | Security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy) |
+| SR15 | The browser must be instructed to block framing, sniffing and untrusted scripts. | Confidentiality | Security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy) (Pallets, n.d.; OWASP Cheat Sheet Series, n.d.-c) |
 | SR16 | Records must not be destroyed accidentally; deletion must be deliberate. | BO5, availability | Two-step archive → permanent delete, admin only, logged |
 | SR17 | Secrets (session key, encryption key) must not be in source control. | BO3 | `.env` file ignored by git; app refuses to start in production without them |
 
@@ -139,7 +139,7 @@ Each security requirement is traced to the business need that creates it. The th
 | ER3 | Apply appropriate technical measures for special-category data. | UK GDPR Art. 9, Art. 32 |
 | ER4 | Support the right to erasure where it applies, while keeping an audit record that erasure happened (without the erased content). | UK GDPR Art. 17, Art. 5(2) accountability |
 | ER5 | Staff notes must be written professionally: students may obtain them through a subject-access request. | UK GDPR Art. 15 |
-| ER6 | Follow OWASP Top 10 and OWASP ASVS guidance for secure coding. | Professional practice |
+| ER6 | Follow OWASP Top 10 and OWASP ASVS guidance for secure coding (OWASP Foundation, 2025a; 2025b). | Professional practice |
 | ER7 | Be transparent: document how data is protected in the README and user guide. | Transparency principle |
 
 ## 1.9 Out of scope

@@ -4,14 +4,14 @@
 
 ## 2.1 Approach
 
-The project follows a Secure Software Development Lifecycle: security activities happen in every phase, not only at the end. Development is iterative. Each feature is built on its own git branch with its tests, then merged into `develop`. `main` holds released versions only.
+The project follows a Secure Software Development Lifecycle: security activities happen in every phase, not only at the end (Microsoft, n.d.; National Institute of Standards and Technology, 2022). Development is iterative. Each feature is built on its own git branch with its tests, then merged into `develop`. `main` holds released versions only.
 
 | Phase | Security activity | Output |
 |---|---|---|
 | Requirements | Data classification, security requirements derived from business needs | [01-requirements-specification.md](01-requirements-specification.md) |
 | Planning | Preliminary risk assessment (below), STRIDE threat model | This document, [03-threat-model.md](03-threat-model.md) |
 | Design | Trust boundaries, separate databases, encryption design | [04-design-document.md](04-design-document.md) |
-| Implementation | Secure coding (OWASP), peer-style review through pull requests, tests written with each feature | Source code, git history |
+| Implementation | Secure coding (OWASP Foundation, 2025a), each feature reviewed on its own branch before merging, tests written with each feature | Source code, git history |
 | Testing | Unit, integration, end-to-end and STRIDE-based security tests; dependency audit | [05-test-plan-and-report.md](05-test-plan-and-report.md) |
 | Deployment | Hardened configuration, secrets management | [06-deployment-guide.md](06-deployment-guide.md) |
 | Evaluation | Residual risk and trade-off analysis | [07-evaluation-report.md](07-evaluation-report.md) |

@@ -51,8 +51,8 @@
 ## 7.5 Possible improvements and alternatives
 
 1. **University SSO with MFA** (OpenID Connect via Microsoft Entra ID, using a library such as Authlib), replacing local passwords for staff and admins.
-2. **Argon2id** instead of bcrypt (stronger against GPU attacks; `argon2-cffi`).
-3. **Breached-password checking** with the Have I Been Pwned k-anonymity API instead of a small deny-list.
+2. **Argon2id** instead of bcrypt (stronger against GPU attacks; `argon2-cffi`) (Biryukov et al., 2021).
+3. **Breached-password checking** with the Have I Been Pwned k-anonymity API instead of a small deny-list, as recommended by NIST (National Institute of Standards and Technology, 2025; Troy Hunt, n.d.).
 4. **External anchoring of the audit chain**, e.g. a daily signed hash sent to a separate system.
 5. **PostgreSQL** with row-level security for multi-user scale.
 6. **Notifications** (email or Teams) when status changes, without including sensitive content.
@@ -66,9 +66,9 @@ The system stores some of the most sensitive information a student can share: me
 - **Data minimisation:** No date of birth, address or document uploads are collected, because they are not needed to give support.
 - **Confidentiality inside the institution:** Staff only see cases assigned to them. Being employed by the university is not on its own a reason to read a student's disclosure.
 - **Honesty about internal notes:** The interface reminds staff that notes may be disclosed through a subject access request. This encourages factual, professional writing.
-- **Accountability without surveillance:** The audit log records *who did what*, but never the content of disclosures, so the log does not become a second copy of the sensitive data.
+- **Accountability without surveillance:** Following OWASP logging guidance (OWASP Cheat Sheet Series, n.d.-f), the audit log records *who did what*, but never the content of disclosures, so the log does not become a second copy of the sensitive data.
 - **Right to erasure balanced with accountability:** Permanent deletion removes the content while the audit log keeps only a record that the deletion happened.
-- **Accessibility:** Clear language, keyboard navigation, a skip link and sufficient colour contrast, so the service works for the disabled students it is meant to support.
+- **Accessibility:** Clear language, keyboard navigation, a skip link and sufficient colour contrast, so the service works for the disabled students it is meant to support (World Wide Web Consortium, 2023).
 
 ## 7.7 Conclusion
 

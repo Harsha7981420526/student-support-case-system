@@ -103,6 +103,7 @@ docs/                SSDLC documentation
 | Testing | [Test plan and report](docs/05-test-plan-and-report.md) |
 | Deployment | [Deployment guide](docs/06-deployment-guide.md) |
 | Evaluation | [Evaluation report (residual risk, trade-offs, ethics)](docs/07-evaluation-report.md) |
+| References | [References](docs/08-references.md) |
 
 ## Version control
 

@@ -143,15 +143,15 @@ erDiagram
 
 | Decision | Alternatives considered | Justification |
 |---|---|---|
-| **Fernet field encryption** for description, messages and notes | Whole-database encryption (SQLCipher); no encryption | Fernet is authenticated (detects tampering) and needs no extra native build. Encrypting only the sensitive fields keeps searchable metadata (status, category) usable. The key is held outside the database |
-| **bcrypt (cost 12)** for passwords | SHA-256, PBKDF2, Argon2 | bcrypt is salted and deliberately slow, and a well-supported library is available. Argon2 is stronger against GPU attacks; that trade-off is noted in the evaluation |
+| **Fernet field encryption** for description, messages and notes | Whole-database encryption (SQLCipher); no encryption | Fernet is authenticated (detects tampering) and needs no extra native build. Encrypting only the sensitive fields keeps searchable metadata (status, category) usable. The key is held outside the database (Fernet, n.d.) |
+| **bcrypt (cost 12)** for passwords | SHA-256, PBKDF2, Argon2 | bcrypt is salted and deliberately slow, and a well-supported library is available. Argon2 is stronger against GPU attacks; that trade-off is noted in the evaluation (Provos and Mazières, 1999; Biryukov et al., 2021) |
 | **404 for cases you cannot access** | 403 | Does not confirm that a case ID exists, which reduces enumeration |
 | **One central `get_case_for()` function** | Checks written in each route | A single place to audit and test; a new route cannot forget the ownership rule |
 | **Internal notes in their own table** | A `visibility` flag on messages | Notes are structurally separate. A student page never queries that table, so a template mistake cannot leak them |
 | **Session version counter** | Server-side session store | Lets the app invalidate every session for a user (logout, role change, deactivation) while keeping simple signed cookies |
-| **Hash-chained audit log** | Plain log table | Any change or deletion is detectable, which supports non-repudiation |
+| **Hash-chained audit log** | Plain log table | Any change or deletion is detectable, which supports non-repudiation (Schneier and Kelsey, 1999) |
 | **Archive before delete** | Immediate delete | Prevents accidental loss while still supporting GDPR erasure |
-| **Strict CSP, no inline JS/CSS** | Allowing `'unsafe-inline'` | Removes the most common XSS execution path |
+| **Strict CSP, no inline JS/CSS** | Allowing `'unsafe-inline'` | Removes the most common XSS execution path (OWASP Cheat Sheet Series, n.d.-c) |
 | **Self-registration only creates students** | Role field on the form | Removes the privilege-escalation path at the source |
 
 ## 4.4 Case lifecycle
