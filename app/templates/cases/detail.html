@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, status_badge %}
+{# Shared case view. `view` is "student", "staff" or "admin".
+   Internal notes are only ever passed in by the staff and admin routes. #}
+{% block title %}{{ case.reference }}{% endblock %}
+{% block content %}
+{% set back = url_for(view ~ '.dashboard') if view != 'admin' else url_for('admin.cases') %}
+<p class="breadcrumb"><a href="{{ back }}">&larr; Back to cases</a></p>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ case.reference }} · {{ case.category }}</p>
+    <h1>{{ case.title }}</h1>
+  </div>
+  <div class="head-badges">
+    {% if case.archived %}<span class="badge badge-archived">Archived</span>{% endif %}
+    {{ status_badge(case.status) }}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="card">
+      <h2>Request</h2>
+      <p class="prewrap">{{ case.description }}</p>
+      {% if view == 'student' and case.status == 'New' %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('student.edit_case', case_id=case.id) }}">Edit request</a>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Messages</h2>
+      {% if case.messages %}
+      <ul class="thread">
+        {% for m in case.messages %}
+          {% set author = people.get(m.author_user_id) %}
+          <li class="message {% if author and author.role == 'student' %}from-student{% else %}from-staff{% endif %}">
+            <div class="message-meta">
+              <strong>{{ author.name if author else 'Former user' }}</strong>
+              <span class="muted">{{ m.created_at.strftime('%d %b %Y %H:%M') }}</span>
+            </div>
+            <p class="prewrap">{{ m.body }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <p class="muted">No messages yet.</p>
+      {% endif %}
+
+      {% if case.status != 'Closed' and not case.archived %}
+      <form method="post" action="{{ url_for(view ~ '.post_message', case_id=case.id) }}" novalidate>
+        {{ message_form.hidden_tag() }}
+        {{ field(message_form.body, rows=3, maxlength=3000) }}
+        {{ message_form.submit(class="btn btn-primary") }}
+      </form>
+      {% else %}
+        <p class="muted small">This case is closed. Submit a new request if you need further help.</p>
+      {% endif %}
+    </section>
+
+    {% if view in ('staff', 'admin') %}
+    <section class="card card-internal">
+      <h2>Internal notes <span class="badge badge-internal">Staff only</span></h2>
+      <p class="muted small">Never shown to the student. Write professionally: students can request these through a subject access request.</p>
+      {% if notes %}
+      <ul class="thread">
+        {% for n in notes %}
+          {% set author = people.get(n.author_user_id) %}
+          <li class="message note">
+            <div class="message-meta">
+              <strong>{{ author.name if author else 'Former user' }}</strong>
+              <span class="muted">{{ n.created_at.strftime('%d %b %Y %H:%M') }}</span>
+            </div>
+            <p class="prewrap">{{ n.body }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <p class="muted">No internal notes.</p>
+      {% endif %}
+      {% if not case.archived %}
+      <form method="post" action="{{ url_for(view ~ '.add_note', case_id=case.id) }}" novalidate>
+        {{ note_form.hidden_tag() }}
+        {{ field(note_form.body, rows=3, maxlength=3000) }}
+        {{ note_form.submit(class="btn btn-secondary") }}
+      </form>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="detail-side">
+    <section class="card">
+      <h2>Case details</h2>
+      <dl class="facts">
+        {% if view != 'student' %}
+          {% set student = people.get(case.student_user_id) %}
+          <dt>Student</dt><dd>{{ student.name if student else 'Unknown' }}{% if student %}<br><span class="muted small">{{ student.student_id }} · {{ student.course }}</span>{% endif %}</dd>
+        {% endif %}
+        <dt>Submitted</dt><dd>{{ case.submitted_at.strftime('%d %b %Y %H:%M') }}</dd>
+        <dt>Last updated</dt><dd>{{ case.updated_at.strftime('%d %b %Y %H:%M') }}</dd>
+        <dt>Assigned adviser</dt>
+        <dd>{% set adviser = people.get(case.assigned_staff_id) %}{{ adviser.name if adviser else 'Not yet assigned' }}</dd>
+      </dl>
+    </section>
+
+    {% if view in ('staff', 'admin') and status_form and not case.archived %}
+    <section class="card">
+      <h2>Status</h2>
+      <form method="post" action="{{ url_for(view ~ '.change_status', case_id=case.id) }}" novalidate>
+        {{ status_form.hidden_tag() }}
+        {{ field(status_form.status) }}
+        {{ status_form.submit(class="btn btn-primary btn-block") }}
+      </form>
+    </section>
+    {% endif %}
+
+    {% if view == 'admin' %}
+      {% if assign_form and not case.archived %}
+      <section class="card">
+        <h2>Assignment</h2>
+        <form method="post" action="{{ url_for('admin.assign_case', case_id=case.id) }}" novalidate>
+          {{ assign_form.hidden_tag() }}
+          {{ field(assign_form.staff_id) }}
+          {{ assign_form.submit(class="btn btn-primary btn-block") }}
+        </form>
+      </section>
+      {% endif %}
+      <section class="card card-danger">
+        <h2>Records management</h2>
+        {% if not case.archived %}
+          <form method="post" action="{{ url_for('admin.archive_case', case_id=case.id) }}" data-confirm="Archive this case? It will be hidden from student and staff views.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-secondary btn-block" type="submit">Archive case</button>
+          </form>
+        {% else %}
+          <form method="post" action="{{ url_for('admin.restore_case', case_id=case.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-secondary btn-block" type="submit">Restore case</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.delete_case', case_id=case.id) }}" data-confirm="Permanently delete this case and all its messages and notes? This cannot be undone.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger btn-block" type="submit">Delete permanently</button>
+          </form>
+          <p class="muted small">Permanent deletion is for erasure requests. The audit log keeps a record that the case was deleted, but not its content.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

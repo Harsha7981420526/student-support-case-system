@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}New account{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h1>New staff or admin account</h1>
+  <p class="muted">Give the temporary password to the person securely and ask them to change it after first login.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.name) }}
+    {{ field(form.email) }}
+    {{ field(form.role, hint="Admins can see every case and manage all accounts. Grant only when necessary.") }}
+    {{ field(form.password, autocomplete="new-password", hint="At least 12 characters, including a letter and a number.") }}
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ url_for('admin.users') }}">Cancel</a>
+      {{ form.submit(class="btn btn-primary") }}
+    </div>
+  </form>
+</section>
+{% endblock %}

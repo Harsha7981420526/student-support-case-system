@@ -1,0 +1,13 @@
+{# Render a WTForms field with label and validation errors. #}
+{% macro field(f, hint=None) -%}
+  <div class="field{% if f.errors %} has-error{% endif %}">
+    {{ f.label }}
+    {{ f(**kwargs) }}
+    {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+    {% for error in f.errors %}<p class="error">{{ error }}</p>{% endfor %}
+  </div>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+  <span class="badge status-{{ status|lower|replace(' ', '-') }}">{{ status }}</span>
+{%- endmacro %}

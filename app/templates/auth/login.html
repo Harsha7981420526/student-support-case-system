@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="auth-card card">
+  <h1>Log in</h1>
+  <p class="muted">Access your support cases securely.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.email, autocomplete="username") }}
+    {{ field(form.password, autocomplete="current-password") }}
+    {{ form.submit(class="btn btn-primary btn-block") }}
+  </form>
+  <p class="muted small">New student? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</section>
+{% endblock %}
