@@ -1,2 +1,38 @@
 {% extends "base.html" %}
-{% block content %}<h1>Student dashboard</h1>{% endblock %}
+{% from "_macros.html" import status_badge %}
+{% block title %}My cases{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My support requests</h1>
+    <p class="muted">Track the progress of your requests and reply to your adviser.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('student.new_case') }}">+ New request</a>
+</div>
+
+{% if cases %}
+<div class="table-wrap card">
+  <table class="table">
+    <thead><tr><th>Reference</th><th>Summary</th><th>Category</th><th>Status</th><th>Adviser</th><th>Last updated</th></tr></thead>
+    <tbody>
+    {% for case in cases %}
+      <tr>
+        <td><a href="{{ url_for('student.case_detail', case_id=case.id) }}">{{ case.reference }}</a></td>
+        <td>{{ case.title }}</td>
+        <td>{{ case.category }}</td>
+        <td>{{ status_badge(case.status) }}</td>
+        <td>{{ staff[case.assigned_staff_id].name if case.assigned_staff_id in staff else 'Not yet assigned' }}</td>
+        <td>{{ case.updated_at.strftime('%d %b %Y %H:%M') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty card">
+  <h2>No requests yet</h2>
+  <p class="muted">When you need help, submit a request and a support adviser will be assigned to you.</p>
+  <a class="btn btn-primary" href="{{ url_for('student.new_case') }}">Submit your first request</a>
+</div>
+{% endif %}
+{% endblock %}

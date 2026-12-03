@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Edit {{ case.reference }}{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h1>Edit request {{ case.reference }}</h1>
+  <p class="muted">You can edit your request until a member of staff starts working on it.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.title, maxlength=120) }}
+    {{ field(form.description, rows=8, maxlength=5000) }}
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ url_for('student.case_detail', case_id=case.id) }}">Cancel</a>
+      {{ form.submit(class="btn btn-primary") }}
+    </div>
+  </form>
+</section>
+{% endblock %}
