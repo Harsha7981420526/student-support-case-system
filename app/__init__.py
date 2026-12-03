@@ -5,8 +5,10 @@ from flask import Flask, redirect, render_template
 from flask_login import current_user
 
 from .config import CONFIGS, INSTANCE_DIR
+from .cli import init_cli
 from .crypto import init_crypto
 from .extensions import csrf, db, limiter, login_manager
+from .hardening import init_hardening
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -18,6 +20,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     app = Flask(__name__, instance_path=str(INSTANCE_DIR))
     app.config.from_object(config_class)
+    app.config["ENV_NAME"] = config_name
     os.makedirs(app.instance_path, exist_ok=True)
 
     # Extensions
@@ -26,6 +29,8 @@ def create_app(config_name: str | None = None) -> Flask:
     limiter.init_app(app)
     login_manager.init_app(app)
     init_crypto(app)
+    init_hardening(app)
+    init_cli(app)
 
     with app.app_context():
         from . import models  # noqa: F401  (register models before create_all)
