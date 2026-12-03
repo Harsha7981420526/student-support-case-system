@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Audit log</h1>
+    <p class="muted">Append-only record of every security-relevant action. Each entry is hash-chained to the previous one.</p>
+  </div>
+</div>
+
+{% if chain_ok %}
+  <div class="alert alert-success">Integrity check passed: no audit entries have been altered or removed.</div>
+{% else %}
+  <div class="alert alert-danger">Integrity check FAILED at entry #{{ broken_id }}. The audit log may have been tampered with. Investigate immediately.</div>
+{% endif %}
+
+<form class="filter-form card" method="get">
+  <label>Action
+    <select name="action"><option value="">All actions</option>
+      {% for a in actions %}<option value="{{ a }}" {% if current_action == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+    </select></label>
+  <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+
+<div class="table-wrap card">
+  <table class="table table-compact">
+    <thead><tr><th>#</th><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th><th>Hash</th></tr></thead>
+    <tbody>
+    {% for e in pagination.items %}
+      {% set actor = actors.get(e.actor_user_id) %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td class="nowrap">{{ e.timestamp[:19]|replace('T', ' ') }}</td>
+        <td>{{ actor.name if actor else ('User #' ~ e.actor_user_id if e.actor_user_id else 'Anonymous') }}{% if e.actor_role %} <span class="role-tag role-{{ e.actor_role }}">{{ e.actor_role }}</span>{% endif %}</td>
+        <td><code>{{ e.action }}</code></td>
+        <td>{{ e.target_type or '' }} {{ e.target_id or '' }}</td>
+        <td>{{ e.details or '' }}</td>
+        <td>{{ e.ip_address or '' }}</td>
+        <td><code class="hash" title="{{ e.entry_hash }}">{{ e.entry_hash[:10] }}…</code></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">No audit entries.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="pager" aria-label="Audit pages">
+  {% if pagination.has_prev %}<a class="btn btn-secondary btn-sm" href="{{ url_for('admin.audit', page=pagination.prev_num, action=current_action) }}">&larr; Newer</a>{% endif %}
+  <span class="muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a class="btn btn-secondary btn-sm" href="{{ url_for('admin.audit', page=pagination.next_num, action=current_action) }}">Older &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

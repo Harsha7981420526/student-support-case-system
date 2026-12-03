@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>User accounts</h1>
+    <p class="muted">Create staff accounts, change roles and deactivate access.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin.create_user') }}">+ New staff / admin</a>
+</div>
+
+<div class="tabs">
+  <a href="{{ url_for('admin.users') }}" class="{% if not current_role %}active{% endif %}">All</a>
+  {% for r in ['student', 'staff', 'admin'] %}
+  <a href="{{ url_for('admin.users', role=r) }}" class="{% if current_role == r %}active{% endif %}">{{ r|title }}</a>
+  {% endfor %}
+</div>
+
+<div class="table-wrap card">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.name }}{% if u.student_id %}<br><span class="muted small">{{ u.student_id }}</span>{% endif %}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="role-tag role-{{ u.role }}">{{ u.role }}</span></td>
+        <td>
+          {% if not u.active %}<span class="badge badge-archived">Deactivated</span>
+          {% elif u.locked_until %}<span class="badge badge-warn">Locked</span>
+          {% else %}<span class="badge status-in-progress">Active</span>{% endif %}
+        </td>
+        <td>{{ u.last_login.strftime('%d %b %Y %H:%M') if u.last_login else 'Never' }}</td>
+        <td class="actions">
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.edit_user', user_id=u.id) }}">Edit</a>
+          {% if u.locked_until %}
+          <form method="post" action="{{ url_for('admin.unlock_user', user_id=u.id) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-secondary btn-sm" type="submit">Unlock</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

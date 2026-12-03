@@ -1,2 +1,45 @@
 {% extends "base.html" %}
-{% block content %}<h1>Admin dashboard</h1>{% endblock %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Service overview</h1>
+    <p class="muted">Live caseload across the Student Support Service.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin.cases', assignee='none') }}">Allocate unassigned ({{ unassigned }})</a>
+</div>
+
+<div class="stat-row">
+  <div class="stat card"><span class="stat-value">{{ total }}</span><span class="stat-label">Open records</span></div>
+  <a class="stat card {% if unassigned %}warn{% endif %}" href="{{ url_for('admin.cases', assignee='none') }}"><span class="stat-value">{{ unassigned }}</span><span class="stat-label">Unassigned</span></a>
+  <a class="stat card" href="{{ url_for('admin.users') }}"><span class="stat-value">{{ user_count }}</span><span class="stat-label">User accounts</span></a>
+  <a class="stat card {% if chain_ok %}ok{% else %}bad{% endif %}" href="{{ url_for('admin.audit') }}">
+    <span class="stat-value">{{ 'Intact' if chain_ok else 'BROKEN' }}</span><span class="stat-label">Audit log integrity</span>
+  </a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Cases by status</h2>
+    <ul class="bars">
+      {% set max_s = (by_status.values()|max) or 1 %}
+      {% for s, n in by_status.items() %}
+      <li><a href="{{ url_for('admin.cases', status=s) }}">{{ s }}</a>
+        <span class="bar"><span class="bar-fill status-{{ s|lower|replace(' ', '-') }}" data-width="{{ (n / max_s * 100)|round|int }}"></span></span>
+        <span class="bar-num">{{ n }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Cases by category</h2>
+    <ul class="bars">
+      {% set max_c = (by_category.values()|max) or 1 %}
+      {% for c, n in by_category.items() %}
+      <li><a href="{{ url_for('admin.cases', category=c) }}">{{ c }}</a>
+        <span class="bar"><span class="bar-fill" data-width="{{ (n / max_c * 100)|round|int }}"></span></span>
+        <span class="bar-num">{{ n }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
