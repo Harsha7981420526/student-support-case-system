@@ -1,4 +1,4 @@
-"""Integration tests for staff case management (FR-ST1..ST4; SR5, SR6; T-E2, T-T3)."""
+"""Integration tests for staff case management."""
 from app.models import AuditLog, SupportCase
 from app.services import create_case
 
@@ -26,7 +26,7 @@ def test_staff_dashboard_shows_only_assigned_cases(client, login_as, make_user, 
 
 def test_staff_cannot_open_unassigned_case(client, login_as, make_user, db):
     login_as("staff")
-    case = _case_for(make_user)  # not assigned to anyone
+    case = _case_for(make_user)
     assert client.get(f"/staff/cases/{case.id}").status_code == 404
     assert client.post(f"/staff/cases/{case.id}/notes", data={"body": "x"}).status_code == 404
     assert client.post(f"/staff/cases/{case.id}/status", data={"status": "Closed"}).status_code == 404
@@ -47,7 +47,7 @@ def test_staff_status_follows_lifecycle(client, login_as, make_user, db):
     case = _case_for(make_user, staff, db)
     client.post(f"/staff/cases/{case.id}/status", data={"status": "Awaiting Student"})
     db.session.refresh(case)
-    assert case.status == "New"  # New -> Awaiting Student is not allowed
+    assert case.status == "New"
 
     client.post(f"/staff/cases/{case.id}/status", data={"status": "In Progress"})
     db.session.refresh(case)

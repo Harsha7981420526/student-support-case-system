@@ -1,4 +1,3 @@
-{# Render a WTForms field with label and validation errors. #}
 {% macro field(f, hint=None) -%}
   <div class="field{% if f.errors %} has-error{% endif %}">
     {{ f.label }}

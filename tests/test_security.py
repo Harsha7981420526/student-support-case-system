@@ -1,5 +1,4 @@
-"""Tests for cross-cutting security controls (SR11, SR14, SR15, SR17;
-threats T-T2, T-I4, T-I5, T-D1, T-D2)."""
+"""Tests for cross-cutting security controls."""
 import pytest
 
 from app import create_app
@@ -7,7 +6,7 @@ from app.config import ProductionConfig
 from app.extensions import db as _db
 from app.models import SupportCase
 
-from .conftest import DEFAULT_PASSWORD
+from .conftest import DEFAULT_PASSWORD, teardown_db
 
 
 def test_security_headers_present(client):
@@ -63,12 +62,11 @@ def csrf_app():
     app.config["WTF_CSRF_ENABLED"] = True
     with app.app_context():
         yield app
-        _db.session.remove()
-        _db.drop_all()
+        teardown_db()
 
 
 def test_csrf_token_required(csrf_app):
-    """A forged cross-site POST without a token is rejected (T-T2)."""
+    """A forged cross-site POST without a token is rejected."""
     client = csrf_app.test_client()
     response = client.post("/auth/register", data={
         "student_id": "S1234567", "name": "Jane Doe", "email": "jane@example.ac.uk",
@@ -91,8 +89,7 @@ def test_rate_limiting_on_login():
         client = app.test_client()
         codes = [client.post("/auth/login", data={"email": "a@b.ac.uk", "password": "x"}).status_code
                  for _ in range(12)]
-        _db.session.remove()
-        _db.drop_all()
+        teardown_db()
     assert 429 in codes
 
 
@@ -109,5 +106,4 @@ def test_seed_demo_and_verify_audit_commands(app):
     assert result.exit_code == 0, result.output
     assert "admin@demo.ac.uk" in result.output
     assert runner.invoke(args=["verify-audit"]).output.strip() == "Audit log intact."
-    # Refuses to run twice on a populated database
     assert runner.invoke(args=["seed-demo"]).exit_code != 0

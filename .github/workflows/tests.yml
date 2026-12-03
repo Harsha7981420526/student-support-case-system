@@ -1,5 +1,3 @@
-# Continuous integration: run the full test suite and a dependency
-# vulnerability audit on every push and pull request.
 name: Tests
 
 on:

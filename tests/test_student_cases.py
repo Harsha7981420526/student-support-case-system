@@ -1,5 +1,4 @@
-"""Integration tests for student case operations (FR-S3..S6; SR5, SR6, SR9;
-threats T-I1, T-T3)."""
+"""Integration tests for student case operations."""
 from app.audit import verify_chain
 from app.models import AuditLog, CaseMessage, InternalNote, SupportCase
 from app.services import create_case
@@ -42,7 +41,7 @@ def test_dashboard_lists_only_own_cases(client, login_as, make_user):
 
 
 def test_student_cannot_view_another_students_case(client, login_as, make_user):
-    """IDOR: changing the ID in the URL must not reveal another case (T-I1)."""
+    """IDOR: changing the ID in the URL must not reveal another case."""
     other = make_user("student")
     case = create_case(other, "Disability", "Exam adjustments", "Confidential disability information here")
     login_as("student")
@@ -56,7 +55,7 @@ def test_student_cannot_view_another_students_case(client, login_as, make_user):
 
 
 def test_student_never_sees_internal_notes(client, login_as, db):
-    """SR6 / T-I2: staff-only notes must not appear in the student view."""
+    """Staff-only notes must not appear in the student view."""
     student = login_as("student")
     case = create_case(student, "Academic", "Extension request", "I need an extension for my essay due to illness.")
     db.session.add(InternalNote(case_id=case.id, author_user_id=999, body="STAFF-ONLY-SECRET-NOTE"))
@@ -103,7 +102,7 @@ def test_cannot_message_closed_case(client, login_as, db):
 
 
 def test_html_in_description_is_escaped(client, login_as, db):
-    """Stored XSS attempt is rendered as text, not executed (T-I4)."""
+    """Stored XSS attempt is rendered as text, not executed."""
     student = login_as("student")
     case = create_case(student, "Other", "XSS test", "<script>alert('xss')</script> please help me")
     page = client.get(f"/student/cases/{case.id}").data

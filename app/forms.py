@@ -1,5 +1,4 @@
-"""Case-related forms shared across roles. Choices come from server-side
-allow-lists so tampered values are rejected (SR9)."""
+"""Case-related forms shared across roles."""
 from flask_wtf import FlaskForm
 from wtforms import SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length

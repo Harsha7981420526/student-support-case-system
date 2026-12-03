@@ -1,5 +1,4 @@
-"""Admin forms. Role choices are an allow-list; admins create staff/admin
-accounts here because self-registration can only create students (T-S4)."""
+"""Admin forms."""
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, PasswordField, SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, Regexp

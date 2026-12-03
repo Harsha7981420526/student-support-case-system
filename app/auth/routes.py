@@ -1,4 +1,4 @@
-"""Authentication routes (SR1-SR4, SR12)."""
+"""Authentication routes."""
 from datetime import datetime, timedelta, timezone
 
 from flask import current_app, flash, redirect, render_template, request, session, url_for
@@ -16,18 +16,13 @@ GENERIC_LOGIN_ERROR = "Invalid email or password, or the account is temporarily 
 login_manager.login_view = "auth.login"
 login_manager.login_message = "Please log in to continue."
 login_manager.login_message_category = "info"
-# "strong" protection drops the session if the client's IP/user-agent
-# fingerprint changes, limiting the value of a stolen cookie (T-S2).
+# Drop the session if the client's IP/user-agent fingerprint changes.
 login_manager.session_protection = "strong"
 
 
 @login_manager.user_loader
 def load_user(session_token: str):
-    """Load the user from the session token "<id>:<session_version>".
-
-    If the stored version no longer matches (after logout, password change,
-    role change or deactivation) the session is rejected (T-E3).
-    """
+    """Load the user from the session token "<id>:<session_version>"."""
     try:
         user_id, version = (int(part) for part in session_token.split(":", 1))
     except (ValueError, AttributeError):
@@ -90,7 +85,7 @@ def login():
         user = User.query.filter_by(email=email).first()
 
         if user is None:
-            dummy_password_check(form.password.data)  # equalise timing (T-I6)
+            dummy_password_check(form.password.data)  # equalise timing
             log_event("auth.login_failed", details="unknown account")
             db.session.commit()
             flash(GENERIC_LOGIN_ERROR, "danger")
@@ -114,14 +109,14 @@ def login():
             flash(GENERIC_LOGIN_ERROR, "danger")
             return render_template("auth/login.html", form=form), 401
 
-        # Success: clear the old session first to prevent fixation (T-S3).
+        # Clear the old session first to prevent session fixation.
         next_url = request.args.get("next")
         session.clear()
         user.failed_logins = 0
         user.locked_until = None
         user.last_login = _utcnow()
         login_user(user)
-        session.permanent = True  # applies the 30-minute idle timeout
+        session.permanent = True
         log_event("auth.login", "user", user.id)
         db.session.commit()
         flash(f"Welcome back, {user.name}.", "success")
@@ -134,7 +129,6 @@ def login():
 @bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
-    # POST + CSRF token so a malicious page cannot log users out.
     # Bumping the version invalidates every copy of this user's session.
     current_user.session_version += 1
     log_event("auth.logout", "user", current_user.id)
@@ -155,7 +149,7 @@ def change_password():
         else:
             user = current_user._get_current_object()
             user.password_hash = hash_password(form.new_password.data)
-            user.session_version += 1  # sign out other sessions
+            user.session_version += 1
             log_event("auth.password_changed", "user", user.id)
             db.session.commit()
             session.clear()

@@ -1,4 +1,4 @@
-"""Unit tests for password hashing and policy (SR2, SR3)."""
+"""Unit tests for password hashing and policy."""
 import pytest
 
 from app.security import check_password, hash_password, password_policy_errors
@@ -7,7 +7,7 @@ from app.security import check_password, hash_password, password_policy_errors
 def test_hash_is_not_plaintext_and_verifies(app):
     hashed = hash_password("CorrectHorse42battery")
     assert "CorrectHorse" not in hashed
-    assert hashed.startswith("$2b$")  # bcrypt format
+    assert hashed.startswith("$2b$")
     assert check_password("CorrectHorse42battery", hashed)
     assert not check_password("wrong-password-123", hashed)
 

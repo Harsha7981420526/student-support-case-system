@@ -1,11 +1,4 @@
-"""End-to-end workflow tests.
-
-These drive the application exactly as browsers would: real HTML pages are
-fetched, CSRF tokens are scraped from the forms and submitted back, and three
-separate clients act as student, admin and staff. CSRF protection is ON.
-They prove the complete case lifecycle works across roles and that the
-security controls hold throughout.
-"""
+"""End-to-end workflow tests."""
 import re
 
 import pytest
@@ -16,6 +9,8 @@ from app.extensions import db as _db
 from app.models import AuditLog, SupportCase, User
 from app.security import hash_password
 
+from .conftest import FreshUserClient, teardown_db
+
 PASSWORD = "EndToEnd2026pass"
 TOKEN_RE = re.compile(rb'name="csrf_token" type="hidden" value="([^"]+)"|name="csrf_token" value="([^"]+)"')
 
@@ -24,12 +19,10 @@ TOKEN_RE = re.compile(rb'name="csrf_token" type="hidden" value="([^"]+)"|name="c
 def e2e_app():
     app = create_app("testing")
     app.config["WTF_CSRF_ENABLED"] = True
-    from tests.conftest import FreshUserClient
     app.test_client_class = FreshUserClient
     with app.app_context():
         yield app
-        _db.session.remove()
-        _db.drop_all()
+        teardown_db()
 
 
 def csrf_token(client, url):
@@ -87,7 +80,7 @@ def test_full_case_lifecycle(e2e_app):
     submit(student_c, f"/student/cases/{case.id}", f"/student/cases/{case.id}/messages",
            body="All three of my January exams.")
     db.session.refresh(case)
-    assert case.status == "In Progress"  # reply returned it to staff
+    assert case.status == "In Progress"
 
     # 6. Staff closes; admin archives
     submit(staff_c, detail, f"{detail}/status", status="Closed")
