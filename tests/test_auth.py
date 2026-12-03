@@ -141,3 +141,14 @@ def test_auth_events_are_audited(client, make_user):
     actions = [e.action for e in AuditLog.query.order_by(AuditLog.id)]
     assert actions == ["auth.login_failed", "auth.login"]
     assert verify_chain()[0]
+
+
+def test_session_cleared_on_login(client, make_user):
+    """Data planted in a pre-login session does not survive login (T-S3)."""
+    user = make_user("student")
+    with client.session_transaction() as sess:
+        sess["planted_by_attacker"] = "fixation"
+    login(client, user.email)
+    with client.session_transaction() as sess:
+        assert "planted_by_attacker" not in sess
+        assert sess.permanent is True  # idle timeout applies
