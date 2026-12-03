@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Cases{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ 'Archived cases' if filters.archived else 'All cases' }}</h1>
+    <p class="muted">Filter, allocate and manage support cases.</p>
+  </div>
+  {% if filters.archived %}
+    <a class="btn btn-secondary" href="{{ url_for('admin.cases') }}">View live cases</a>
+  {% else %}
+    <a class="btn btn-secondary" href="{{ url_for('admin.cases', archived=1) }}">View archive</a>
+  {% endif %}
+</div>
+
+<form class="filter-form card" method="get">
+  {% if filters.archived %}<input type="hidden" name="archived" value="1">{% endif %}
+  <label>Status
+    <select name="status"><option value="">Any</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label>Category
+    <select name="category"><option value="">Any</option>
+      {% for c in categories %}<option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select></label>
+  <label>Adviser
+    <select name="assignee"><option value="">Any</option>
+      <option value="none" {% if filters.assignee == 'none' %}selected{% endif %}>Unassigned</option>
+      {% for s in staff %}<option value="{{ s.id }}" {% if filters.assignee == s.id|string %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select></label>
+  <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+
+{% if cases %}
+<div class="table-wrap card">
+  <table class="table">
+    <thead><tr><th>Reference</th><th>Student</th><th>Summary</th><th>Category</th><th>Status</th><th>Adviser</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for case in cases %}
+      <tr>
+        <td><a href="{{ url_for('admin.case_detail', case_id=case.id) }}">{{ case.reference }}</a></td>
+        <td>{{ people[case.student_user_id].name if case.student_user_id in people else 'Unknown' }}</td>
+        <td>{{ case.title }}</td>
+        <td>{{ case.category }}</td>
+        <td>{{ status_badge(case.status) }}</td>
+        <td>{% if case.assigned_staff_id in people %}{{ people[case.assigned_staff_id].name }}{% else %}<span class="badge badge-warn">Unassigned</span>{% endif %}</td>
+        <td>{{ case.updated_at.strftime('%d %b %Y') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty card"><h2>No matching cases</h2><p class="muted">Try changing the filters.</p></div>
+{% endif %}
+{% endblock %}

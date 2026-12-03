@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Edit {{ user.name }}{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h1>Edit {{ user.name }}</h1>
+  <p class="muted">{{ user.email }}{% if user.student_id %} · {{ user.student_id }}{% endif %}</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.role) }}
+    <div class="field checkbox">{{ form.active() }} {{ form.active.label }}</div>
+    <p class="hint">Changing the role or deactivating signs the user out of all sessions immediately.</p>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ url_for('admin.users') }}">Cancel</a>
+      {{ form.submit(class="btn btn-primary") }}
+    </div>
+  </form>
+</section>
+{% endblock %}

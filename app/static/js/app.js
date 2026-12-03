@@ -7,3 +7,9 @@ document.addEventListener("submit", function (event) {
     event.preventDefault();
   }
 });
+
+// Size dashboard bars from data attributes. Setting style via the DOM is
+// allowed by the CSP, whereas inline style="" attributes would be blocked.
+document.querySelectorAll("[data-width]").forEach(function (el) {
+  el.style.width = Math.max(0, Math.min(100, parseInt(el.getAttribute("data-width"), 10) || 0)) + "%";
+});
