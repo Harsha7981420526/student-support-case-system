@@ -27,3 +27,6 @@ COM7033*.pdf
 Thumbs.db
 .vscode/
 .idea/
+
+# Local tool configuration
+.claude/

@@ -10,6 +10,7 @@ from flask_login import current_user
 
 from .extensions import db
 from .forms import MessageForm, NoteForm, StatusForm
+from .models import ALLOWED_TRANSITIONS, STATUSES
 from .services import add_internal_note, add_message, change_status, get_case_for, users_by_id
 
 
@@ -19,6 +20,9 @@ def render_case(view: str, case, **extra):
                           *(m.author_user_id for m in case.messages),
                           *(n.author_user_id for n in notes)])
     status_form = StatusForm(status=case.status)
+    # Only offer the transitions that are actually permitted from here.
+    allowed = ALLOWED_TRANSITIONS[case.status]
+    status_form.status.choices = [s for s in STATUSES if s == case.status or s in allowed]
     return render_template("cases/detail.html", case=case, people=people, notes=notes,
                            message_form=MessageForm(), note_form=NoteForm(),
                            status_form=status_form, view=view, **extra)
