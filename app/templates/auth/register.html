@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="auth-card card wide">
+  <h1>Create a student account</h1>
+  <p class="muted">Staff accounts are created by the service administrator.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="grid-2">
+      {{ field(form.student_id) }}
+      {{ field(form.name, autocomplete="name") }}
+    </div>
+    {{ field(form.email, autocomplete="email") }}
+    {{ field(form.course) }}
+    <div class="grid-2">
+      {{ field(form.password, autocomplete="new-password", hint="At least 12 characters, including a letter and a number.") }}
+      {{ field(form.confirm, autocomplete="new-password") }}
+    </div>
+    {{ form.submit(class="btn btn-primary btn-block") }}
+  </form>
+  <p class="muted small">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}
