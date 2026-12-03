@@ -74,6 +74,9 @@ class TestingConfig(BaseConfig):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     SQLALCHEMY_BINDS = {"users": "sqlite:///:memory:", "audit": "sqlite:///:memory:"}
     RATELIMIT_ENABLED = False
+    # CSRF is switched off for most tests to keep them readable; a dedicated
+    # test re-enables it to prove protection works (tests/test_security.py).
+    WTF_CSRF_ENABLED = False
     BCRYPT_ROUNDS = 4  # fast hashing for tests only
 
 

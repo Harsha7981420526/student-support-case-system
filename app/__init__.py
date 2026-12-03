@@ -1,7 +1,8 @@
 """Student Support Case Management System - application factory."""
 import os
 
-from flask import Flask
+from flask import Flask, redirect, render_template
+from flask_login import current_user
 
 from .config import CONFIGS, INSTANCE_DIR
 from .crypto import init_crypto
@@ -30,8 +31,20 @@ def create_app(config_name: str | None = None) -> Flask:
         from . import models  # noqa: F401  (register models before create_all)
         db.create_all()  # creates tables in all three databases
 
+    # Blueprints, one per trust area / role
+    from .admin import bp as admin_bp
+    from .auth import bp as auth_bp
+    from .staff import bp as staff_bp
+    from .student import bp as student_bp
+
+    for blueprint in (auth_bp, student_bp, staff_bp, admin_bp):
+        app.register_blueprint(blueprint)
+
     @app.route("/")
     def index():
-        return "Student Support Case Management System"
+        if current_user.is_authenticated:
+            from .auth.routes import dashboard_for
+            return redirect(dashboard_for(current_user))
+        return render_template("index.html")
 
     return app
