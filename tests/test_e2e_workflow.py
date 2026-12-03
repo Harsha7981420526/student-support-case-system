@@ -9,6 +9,8 @@ from app.extensions import db as _db
 from app.models import AuditLog, SupportCase, User
 from app.security import hash_password
 
+from .conftest import FreshUserClient, teardown_db
+
 PASSWORD = "EndToEnd2026pass"
 TOKEN_RE = re.compile(rb'name="csrf_token" type="hidden" value="([^"]+)"|name="csrf_token" value="([^"]+)"')
 
@@ -17,12 +19,10 @@ TOKEN_RE = re.compile(rb'name="csrf_token" type="hidden" value="([^"]+)"|name="c
 def e2e_app():
     app = create_app("testing")
     app.config["WTF_CSRF_ENABLED"] = True
-    from tests.conftest import FreshUserClient
     app.test_client_class = FreshUserClient
     with app.app_context():
         yield app
-        _db.session.remove()
-        _db.drop_all()
+        teardown_db()
 
 
 def csrf_token(client, url):

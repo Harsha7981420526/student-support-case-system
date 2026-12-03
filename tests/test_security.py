@@ -6,7 +6,7 @@ from app.config import ProductionConfig
 from app.extensions import db as _db
 from app.models import SupportCase
 
-from .conftest import DEFAULT_PASSWORD
+from .conftest import DEFAULT_PASSWORD, teardown_db
 
 
 def test_security_headers_present(client):
@@ -62,8 +62,7 @@ def csrf_app():
     app.config["WTF_CSRF_ENABLED"] = True
     with app.app_context():
         yield app
-        _db.session.remove()
-        _db.drop_all()
+        teardown_db()
 
 
 def test_csrf_token_required(csrf_app):
@@ -90,8 +89,7 @@ def test_rate_limiting_on_login():
         client = app.test_client()
         codes = [client.post("/auth/login", data={"email": "a@b.ac.uk", "password": "x"}).status_code
                  for _ in range(12)]
-        _db.session.remove()
-        _db.drop_all()
+        teardown_db()
     assert 429 in codes
 
 

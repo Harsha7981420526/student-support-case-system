@@ -11,6 +11,14 @@ from app.security import hash_password
 DEFAULT_PASSWORD = "CorrectHorse42battery"
 
 
+def teardown_db():
+    """Drop all tables and close the in-memory database connections."""
+    _db.session.remove()
+    _db.drop_all()
+    for engine in _db.engines.values():
+        engine.dispose()
+
+
 class FreshUserClient(FlaskClient):
     """Test client that forgets the cached user between requests."""
 
@@ -26,10 +34,7 @@ def app():
     app.test_client_class = FreshUserClient
     with app.app_context():
         yield app
-        _db.session.remove()
-        _db.drop_all()
-        for engine in _db.engines.values():
-            engine.dispose()
+        teardown_db()
 
 
 @pytest.fixture()
