@@ -1,5 +1,4 @@
-"""Integration tests for admin features (FR-A1..A6; SR5, SR12, SR13, SR16;
-threats T-E1, T-E3, T-E4, T-D4)."""
+"""Integration tests for admin features."""
 from app.audit import verify_chain
 from app.models import AuditLog, CaseMessage, InternalNote, SupportCase, User
 from app.services import create_case
@@ -70,7 +69,6 @@ def test_archive_then_delete_permanently(client, login_as, make_user, db):
     db.session.commit()
     case_id, reference = case.id, case.reference
 
-    # Deleting a live case is refused (SR16 / T-D4)
     assert client.post(f"/admin/cases/{case_id}/delete").status_code == 400
 
     client.post(f"/admin/cases/{case_id}/archive")
@@ -110,7 +108,7 @@ def test_admin_creates_staff_account(client, login_as, db):
 
 
 def test_role_change_signs_user_out(app, client, login_as, make_user, db):
-    """Demoting a user must take effect immediately (T-E3)."""
+    """Demoting a user must take effect immediately."""
     login_as("admin")
     other_admin = make_user("admin")
     other_client = app.test_client()
@@ -120,13 +118,13 @@ def test_role_change_signs_user_out(app, client, login_as, make_user, db):
     client.post(f"/admin/users/{other_admin.id}", data={"role": "staff", "active": "y"})
     db.session.refresh(other_admin)
     assert other_admin.role == "staff"
-    assert other_client.get("/admin/").status_code == 302  # old session rejected
+    assert other_client.get("/admin/").status_code == 302
 
 
 def test_deactivation_blocks_user(app, client, login_as, make_user, db):
     login_as("admin")
     staff = make_user("staff")
-    client.post(f"/admin/users/{staff.id}", data={"role": "staff"})  # active unchecked
+    client.post(f"/admin/users/{staff.id}", data={"role": "staff"})
     db.session.refresh(staff)
     assert staff.active is False
     assert login(app.test_client(), staff.email).status_code == 401
@@ -154,7 +152,7 @@ def test_admin_unlocks_account(client, login_as, make_user, db):
 
 def test_audit_page_reports_tampering(client, login_as, db):
     login_as("admin")
-    entry = AuditLog.query.first()  # the admin's login event
+    entry = AuditLog.query.first()
     entry.details = "tampered"
     db.session.commit()
     page = client.get("/admin/audit").data

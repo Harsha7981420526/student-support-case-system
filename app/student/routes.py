@@ -1,5 +1,4 @@
-"""Student routes: students can only ever see their own cases (SR5) and
-never see internal staff notes (SR6)."""
+"""Student routes: students only see their own cases."""
 from flask import abort, flash, redirect, render_template, url_for
 from flask_login import current_user
 
@@ -39,7 +38,6 @@ def new_case():
 def case_detail(case_id):
     case = get_case_for(current_user, case_id)
     people = users_by_id([case.assigned_staff_id, *(m.author_user_id for m in case.messages)])
-    # Internal notes are deliberately NOT passed to the template (SR6).
     return render_template("cases/detail.html", case=case, people=people,
                            message_form=MessageForm(), view="student")
 
@@ -49,7 +47,6 @@ def case_detail(case_id):
 def edit_case(case_id):
     case = get_case_for(current_user, case_id)
     if case.status != STATUS_NEW:
-        # Once staff start working on a case the original request is frozen (T-T3).
         flash("This request can no longer be edited because staff have started working on it.", "warning")
         return redirect(url_for("student.case_detail", case_id=case.id))
     form = EditCaseForm(obj=case)
@@ -73,7 +70,6 @@ def post_message(case_id):
     form = MessageForm()
     if form.validate_on_submit():
         add_message(case, current_user, form.body.data.strip())
-        # A student reply moves the case back to staff automatically.
         if case.status == STATUS_AWAITING:
             case.status = STATUS_IN_PROGRESS
             log_event("case.status_changed", "case", case.reference,

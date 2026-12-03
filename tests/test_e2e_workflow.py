@@ -1,11 +1,4 @@
-"""End-to-end workflow tests.
-
-These drive the application exactly as browsers would: real HTML pages are
-fetched, CSRF tokens are scraped from the forms and submitted back, and three
-separate clients act as student, admin and staff. CSRF protection is ON.
-They prove the complete case lifecycle works across roles and that the
-security controls hold throughout.
-"""
+"""End-to-end workflow tests."""
 import re
 
 import pytest
@@ -87,7 +80,7 @@ def test_full_case_lifecycle(e2e_app):
     submit(student_c, f"/student/cases/{case.id}", f"/student/cases/{case.id}/messages",
            body="All three of my January exams.")
     db.session.refresh(case)
-    assert case.status == "In Progress"  # reply returned it to staff
+    assert case.status == "In Progress"
 
     # 6. Staff closes; admin archives
     submit(staff_c, detail, f"{detail}/status", status="Closed")

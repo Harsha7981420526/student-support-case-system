@@ -1,14 +1,4 @@
-"""Field-level encryption for highly sensitive data (SR7).
-
-Support request descriptions, messages and internal staff notes are encrypted
-with Fernet (AES-128-CBC for confidentiality plus HMAC-SHA256 for integrity)
-before they are written to the database. The key lives in the environment,
-never in the database, so a stolen database file or backup is unreadable.
-
-Fernet was chosen over hand-rolled AES because it is an authenticated,
-misuse-resistant construction from the widely audited `cryptography` library:
-it handles IVs, padding and integrity checking for us.
-"""
+"""Field-level encryption for highly sensitive data."""
 from cryptography.fernet import Fernet, InvalidToken
 from flask import current_app
 from sqlalchemy.types import Text, TypeDecorator
@@ -39,7 +29,7 @@ def encrypt(plaintext: str) -> str:
 
 
 def decrypt(token: str) -> str:
-    """Decrypt ciphertext; raise DecryptionError if it was modified (T-T4)."""
+    """Decrypt ciphertext; raise DecryptionError if it was modified."""
     try:
         return _cipher().decrypt(token.encode("ascii")).decode("utf-8")
     except InvalidToken as exc:
@@ -47,11 +37,7 @@ def decrypt(token: str) -> str:
 
 
 class EncryptedText(TypeDecorator):
-    """SQLAlchemy column type that transparently encrypts on write and decrypts on read.
-
-    Application code works with normal strings; only ciphertext ever reaches
-    the database file.
-    """
+    """SQLAlchemy column type that transparently encrypts on write and decrypts on read."""
 
     impl = Text
     cache_ok = True
