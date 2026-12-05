@@ -4,12 +4,12 @@
 <div class="page-head">
   <div>
     <h1>Audit log</h1>
-    <p class="muted">Append-only record of every security-relevant action. Each entry is hash-chained to the previous one.</p>
+    <p class="muted">Every security action is recorded here. Each entry is linked to the one before it by a hash, so changes can be detected.</p>
   </div>
 </div>
 
 {% if chain_ok %}
-  <div class="alert alert-success">Integrity check passed: no audit entries have been altered or removed.</div>
+  <div class="alert alert-success">Integrity check passed. No entries have been changed or removed.</div>
 {% else %}
   <div class="alert alert-danger">Integrity check FAILED at entry #{{ broken_id }}. The audit log may have been tampered with. Investigate immediately.</div>
 {% endif %}

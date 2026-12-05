@@ -4,7 +4,7 @@ A secure Flask web application for a university **Student Support Service**. Stu
 
 It replaces an email-and-spreadsheet process that had poor security, no auditing and inconsistent case handling.
 
-> COM7033 Secure Software Development – Assessment 1 (Software Artefact).
+> COM7033 Secure Software Development, Assessment 1 (Software Artefact).
 
 ## Features
 

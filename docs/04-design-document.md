@@ -8,7 +8,7 @@ The application uses the Flask application-factory pattern with one blueprint pe
 
 ```mermaid
 flowchart TB
-    subgraph Presentation["Presentation (Jinja2 templates, CSS, JS – no inline code)"]
+    subgraph Presentation["Presentation (Jinja2 templates, CSS, JS, no inline code)"]
         T[templates/]
     end
     subgraph Routes["Blueprints (one per role)"]

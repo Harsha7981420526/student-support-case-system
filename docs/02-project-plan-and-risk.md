@@ -47,9 +47,9 @@ Project risks (to delivery) and product risks (to the system's users) were asses
 
 | ID | Risk | Type | Likelihood | Impact | Response |
 |---|---|---|---|---|---|
-| PR1 | Sensitive disclosures (disability, wellbeing) leaked | Product | Medium | High | Encryption, strict access control, separate DBs (SR5–SR8) |
+| PR1 | Sensitive disclosures (disability, wellbeing) leaked | Product | Medium | High | Encryption, strict access control, separate DBs (SR5 to SR8) |
 | PR2 | Student accesses another student's case | Product | High | High | Central object-level checks, tested (T-I1) |
-| PR3 | Accounts compromised by password guessing | Product | High | High | bcrypt, lockout, rate limits (SR2–SR4) |
+| PR3 | Accounts compromised by password guessing | Product | High | High | bcrypt, lockout, rate limits (SR2 to SR4) |
 | PR4 | Misuse by staff cannot be proven | Product | Medium | Medium | Hash-chained audit log (SR13) |
 | PR5 | Encryption key lost → data unrecoverable | Product | Low | High | Key backup procedure in deployment guide |
 | PR6 | Vulnerable third-party dependency | Product | Medium | Medium | Pinned versions, pip-audit in CI, Dependabot |

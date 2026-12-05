@@ -38,7 +38,7 @@ The three database files are created automatically in `instance/`.
 |---|---|---|
 | 1 | Set `FLASK_ENV=production`. The app then refuses to start without real `SECRET_KEY` and `ENCRYPTION_KEY` | Prevents running with development secrets (SR17) |
 | 2 | Serve **only over HTTPS** behind a reverse proxy (e.g. Nginx) with TLS 1.2+ | Production config sets `Secure` cookies and HSTS; without HTTPS, logins would be sent in clear text |
-| 3 | Run with a production WSGI server, e.g. `gunicorn -w 4 "app:create_app('production')"` – never `python run.py` or debug mode | The development server is not hardened; debug mode allows code execution |
+| 3 | Run with a production WSGI server, e.g. `gunicorn -w 4 "app:create_app('production')"`, never `python run.py` or debug mode | The development server is not hardened; debug mode allows code execution |
 | 4 | Store secrets in the host's secret manager or environment, never in the repository | Keeps keys away from the data and from source control |
 | 5 | **Back up the `ENCRYPTION_KEY` separately from the database backups** (e.g. in the university key vault) | Without the key, encrypted case data cannot be recovered; with the key stored beside the data, encryption gives no protection |
 | 6 | Restrict file permissions on `instance/` to the service account (`chmod 700`) | Stops other local users from copying the databases |

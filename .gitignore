@@ -30,3 +30,6 @@ Thumbs.db
 
 # Local tool configuration
 .claude/
+
+# Submission archive
+*.zip

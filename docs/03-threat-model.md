@@ -51,7 +51,7 @@ flowchart LR
 
 ## 3.2 STRIDE analysis
 
-Threats are classified with Microsoft's STRIDE model (Shostack, 2014; Microsoft, 2022). Risk = Likelihood × Impact (each 1–3). Residual risk is evaluated in the evaluation report.
+Threats are classified with Microsoft's STRIDE model (Shostack, 2014; Microsoft, 2022). Risk = Likelihood × Impact (each 1 to 3). Residual risk is evaluated in the evaluation report.
 
 ### Spoofing (pretending to be another user)
 | ID | Threat | L | I | Risk | Mitigation | Requirement |
