@@ -44,9 +44,9 @@ The scenario's attributes, plus the extra attributes needed for security and acc
 | Password hash, failed-login counter, lockout time | users DB | Restricted (security data) | Compromise enables account takeover |
 | Role, active flag | users DB | Internal | Controls authorisation |
 | Support request ID, category, status, dates | cases DB | Internal | Operational metadata; category alone can hint at health (treated with care) |
-| Support request description | cases DB | **Highly sensitive – encrypted** | May contain health, disability or financial detail: special-category data (UK GDPR Art. 9) |
-| Messages between student and staff | cases DB | **Highly sensitive – encrypted** | Continuation of the student's disclosure |
-| Internal staff notes | cases DB | **Highly sensitive – encrypted, staff-only** | Professional opinions about a student; never shown to students |
+| Support request description | cases DB | **Highly sensitive, encrypted** | May contain health, disability or financial detail: special-category data (UK GDPR Art. 9) |
+| Messages between student and staff | cases DB | **Highly sensitive, encrypted** | Continuation of the student's disclosure |
+| Internal staff notes | cases DB | **Highly sensitive, encrypted, staff-only** | Professional opinions about a student; never shown to students |
 | Assigned staff member | cases DB | Internal | Needed for accountability |
 | Audit log entries | audit DB | Restricted, append-only | Evidence for accountability; must not be alterable |
 
@@ -56,10 +56,10 @@ The scenario's attributes, plus the extra attributes needed for security and acc
 
 | Operation | Student | Staff | Admin |
 |---|---|---|---|
-| Register own account | ✔ (student role only) | – | – |
-| Create support request | ✔ own | – | – |
+| Register own account | ✔ (student role only) | No | No |
+| Create support request | ✔ own | No | No |
 | View case | own only | assigned to them | all |
-| Edit request description | own, only while status is *New* | – | – |
+| Edit request description | own, only while status is *New* | No | No |
 | Post message on case | own case | assigned case | any case |
 | View internal staff notes | ✘ never | assigned case | all |
 | Add internal staff note | ✘ | assigned case | any case |

@@ -59,7 +59,7 @@
     {% if view in ('staff', 'admin') %}
     <section class="card card-internal">
       <h2>Internal notes <span class="badge badge-internal">Staff only</span></h2>
-      <p class="muted small">Never shown to the student. Write professionally: students can request these through a subject access request.</p>
+      <p class="muted small">Students cannot see these notes, but they can ask for a copy through a subject access request.</p>
       {% if notes %}
       <ul class="thread">
         {% for n in notes %}

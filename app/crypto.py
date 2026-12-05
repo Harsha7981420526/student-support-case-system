@@ -37,7 +37,7 @@ def decrypt(token: str) -> str:
 
 
 class EncryptedText(TypeDecorator):
-    """SQLAlchemy column type that transparently encrypts on write and decrypts on read."""
+    """Column type that encrypts values when saving and decrypts them when loading."""
 
     impl = Text
     cache_ok = True
