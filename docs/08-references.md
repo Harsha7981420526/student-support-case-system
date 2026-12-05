@@ -48,9 +48,9 @@ World Wide Web Consortium (2023) *Web Content Accessibility Guidelines (WCAG) 2.
 
 Biryukov, A., Dinu, D., Khovratovich, D. and Josefsson, S. (2021) *Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications*. RFC 9106. Internet Engineering Task Force. Available at: https://www.rfc-editor.org/rfc/rfc9106 (Accessed: 3 December 2026).
 
-Provos, N. and Mazières, D. (1999) 'A future-adaptable password scheme', *Proceedings of the 1999 USENIX Annual Technical Conference*. Monterey, CA, 6–11 June. Berkeley, CA: USENIX Association.
+Provos, N. and Mazières, D. (1999) 'A future-adaptable password scheme', *Proceedings of the 1999 USENIX Annual Technical Conference*. Monterey, CA, 6-11 June. Berkeley, CA: USENIX Association.
 
-Schneier, B. and Kelsey, J. (1999) 'Secure audit logs to support computer forensics', *ACM Transactions on Information and System Security*, 2(2), pp. 159–176.
+Schneier, B. and Kelsey, J. (1999) 'Secure audit logs to support computer forensics', *ACM Transactions on Information and System Security*, 2(2), pp. 159-176.
 
 Shostack, A. (2014) *Threat Modeling: Designing for Security*. Indianapolis, IN: Wiley.
 
@@ -58,8 +58,8 @@ Shostack, A. (2014) *Threat Modeling: Designing for Security*. Indianapolis, IN:
 
 Fernet (n.d.) *Fernet specification*. Available at: https://github.com/fernet/spec/blob/master/Spec.md (Accessed: 3 December 2026).
 
-Pallets (n.d.) *Security Considerations — Flask Documentation (3.1.x)*. Available at: https://flask.palletsprojects.com/en/stable/web-security/ (Accessed: 3 December 2026).
+Pallets (n.d.) *Security Considerations: Flask Documentation (3.1.x)*. Available at: https://flask.palletsprojects.com/en/stable/web-security/ (Accessed: 3 December 2026).
 
-Python Cryptographic Authority (n.d.) *Fernet (symmetric encryption) — cryptography documentation*. Available at: https://cryptography.io/en/latest/fernet/ (Accessed: 3 December 2026).
+Python Cryptographic Authority (n.d.) *Fernet (symmetric encryption): cryptography documentation*. Available at: https://cryptography.io/en/latest/fernet/ (Accessed: 3 December 2026).
 
 Troy Hunt (n.d.) *Have I Been Pwned API v3: Pwned Passwords*. Available at: https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange (Accessed: 3 December 2026).
